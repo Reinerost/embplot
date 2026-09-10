@@ -1,4 +1,4 @@
-/*
+/*!
  * luci-plot.js
  *
  * Generic SVG plotting library for LuCI.
@@ -166,208 +166,81 @@ const LuciPlot = (() => {
         return entry => getValueByKey(entry, key);
     }
 
-   function curvesToEntries(curves)
+
+    function resolveFormatter(format, digits, unit)
     {
-        const keys = Object.keys(curves || {});
+        if (typeof format === 'function')
+            return format;
 
-        if (!keys.length)
-            return [];
+        switch (format) {
+        case 'integer':
+            return value => Number.isFinite(value)
+                ? String(Math.round(value)) + (unit ? ' ' + unit : '')
+                : '–';
 
-        keys.forEach(key => {
-            if (!Array.isArray(curves[key]))
-                throw new Error(`curve '${key}' is not an array`);
-        });
+        case 'time':
+            return value => new Date(value * 1000).toLocaleTimeString();
 
-        const length = curves[keys[0]].length;
+        case 'date':
+            return value => new Date(value * 1000).toLocaleDateString();
 
-        keys.forEach(key => {
-            if (curves[key].length !== length)
-                throw new Error(`curve '${key}' has a different length`);
-        });
+        case 'datetime':
+            return value => new Date(value * 1000).toLocaleString();
 
-        const entries = [];
+        case 'number':
+        case undefined:
+        case null:
+            return value => {
+                if (!Number.isFinite(value))
+                    return '–';
 
-        for (let index = 0; index < length; index++) {
-            const entry = {};
+                let text = value.toFixed(
+                    Number.isInteger(digits) ? digits : 1
+                );
 
-            keys.forEach(key => {
-                entry[key] = curves[key][index];
-            });
+                if (unit)
+                    text += ' ' + unit;
 
-            entries.push(entry);
+                return text;
+            };
+
+        default:
+            throw new Error(`Unknown formatter "${format}"`);
         }
-
-        return entries;
     }
+
 
     function normalizePlotInput(entries, options)
     {
-       /*
-        * JSON/declarative form:
-        *
-        * LuciPlot.render('#plot', {
-        *     plot: { ... },
-        *     data: [ ... ]
-        * });
-        *
-        * or:
-        *
-        * LuciPlot.render('#plot', {
-        *     plot: { ... },
-        *     curves: { ... }
-        * });
-        *
-        * The traditional JavaScript form remains supported:
-        *
-        * LuciPlot.render('#plot', data, options);
-        */
+        /*
+         * JSON/declarative form:
+         *
+         * LuciPlot.render('#plot', {
+         *     plot: { ... },
+         *     data: [ ... ]
+         * });
+         *
+         * The traditional JavaScript form remains supported:
+         *
+         * LuciPlot.render('#plot', data, options);
+         */
         if (!Array.isArray(entries) &&
             entries &&
-            typeof entries === 'object') {
+            typeof entries === 'object' &&
+            Array.isArray(entries.data)) {
 
             const plot = entries.plot || {};
 
-            if (Array.isArray(entries.data)) {
-                return {
-                    entries: entries.data,
-                    options: plot
-                };
-            }
-
-            if (entries.curves &&
-                typeof entries.curves === 'object') {
-                return {
-                    entries: curvesToEntries(entries.curves),
-                    options: plot
-                };
-            }
+            return {
+                entries: entries.data,
+                options: plot
+            };
         }
 
         return {
             entries: entries,
             options: options || {}
         };
-    }
-
-
-
-    function numericValue(value)
-    {
-        /*
-         * Missing values must stay missing.
-         *
-         * Important for JSON null values and RRD UNKNOWN/NaN data:
-         * Number(null) is 0, which would turn gaps into false zeroes.
-         */
-        if (value === null || value === undefined)
-            return null;
-
-        /*
-         * RRD JSON may represent unknown values as NaN-like strings,
-         * depending on the producer/version/path used.
-         */
-        if (typeof value === 'string') {
-            const s = value.trim();
-
-            if (!s ||
-                s.toLowerCase() === 'nan' ||
-                s.toLowerCase() === '-nan' ||
-                s.toLowerCase() === '+nan')
-                return null;
-        }
-
-        const number = Number(value);
-
-        return Number.isFinite(number) ? number : null;
-    }
-
-
-
-    function namedFormatter(name, options = {})
-    {
-        if (typeof name !== 'string')
-            return null;
-
-        switch (name.toLowerCase()) {
-
-            case 'number':
-                return (value, step) => {
-                    if (!Number.isFinite(value))
-                        return options.missing || '–';
-
-                    let result;
-
-                    if (Number.isInteger(options.digits))
-                        result = value.toFixed(options.digits);
-                    else if (Number.isFinite(step))
-                        result = formatNumber(value, step);
-                    else
-                        result = String(value);
-
-                    if (options.unit)
-                        result += ' ' + options.unit;
-
-                    return result;
-                };
-
-            case 'integer':
-                return value => {
-                    if (!Number.isFinite(value))
-                        return options.missing || '–';
-
-                    let result = String(Math.round(value));
-
-                    if (options.unit)
-                        result += ' ' + options.unit;
-
-                    return result;
-                };
-
-            case 'time':
-                return value => {
-                    if (!Number.isFinite(value))
-                        return options.missing || '–';
-
-                    return new Date(value * 1000)
-                        .toLocaleTimeString();
-                };
-
-            case 'date':
-                return value => {
-                    if (!Number.isFinite(value))
-                        return options.missing || '–';
-
-                    return new Date(value * 1000)
-                        .toLocaleDateString();
-                };
-
-            case 'datetime':
-                return value => {
-                    if (!Number.isFinite(value))
-                        return options.missing || '–';
-
-                    return new Date(value * 1000)
-                        .toLocaleString();
-                };
-
-            default:
-                throw new Error(`Unknown formatter "${name}"`);
-        }
-    }
-
-
-    function resolveFormatter(format, fallback, options)
-    {
-        if (typeof format === 'function')
-            return format;
-
-        if (typeof format === 'string')
-            return namedFormatter(format, options);
-
-        if (format !== undefined && format !== null)
-            throw new Error('Formatter must be a function or a formatter name');
-
-        return fallback;
     }
 
 
@@ -399,10 +272,9 @@ const LuciPlot = (() => {
                 type: 'index',
                 label: x.label || 'Index',
                 value: (entry, index) => index,
-                format: resolveFormatter(
-                    x.format,
-                    value => String(Math.round(value))
-                )
+                format: x.format
+                    ? resolveFormatter(x.format, x.digits)
+                    : (value => String(Math.round(value)))
             };
         }
 
@@ -426,8 +298,7 @@ const LuciPlot = (() => {
                     keyAccessor(key),
 
                 format: resolveFormatter(
-                    x.format,
-                    namedFormatter('datetime')
+                    x.format || 'datetime'
                 )
             };
         }
@@ -449,8 +320,8 @@ const LuciPlot = (() => {
                     keyAccessor(x.key),
 
                 format: resolveFormatter(
-                    x.format,
-                    value => String(value)
+                    x.format || 'number',
+                    x.digits
                 )
             };
         }
@@ -468,10 +339,19 @@ const LuciPlot = (() => {
             label: x.label || null,
             value: x.value || ((entry, index) => index),
             format: resolveFormatter(
-                x.format,
-                value => String(value)
+                x.format || 'number',
+                x.digits
             )
         };
+    }
+
+
+    function hasFiniteOption(object, key)
+    {
+        return object &&
+            object[key] !== null &&
+            object[key] !== undefined &&
+            Number.isFinite(Number(object[key]));
     }
 
 
@@ -481,20 +361,6 @@ const LuciPlot = (() => {
 
         rawSeries.forEach(s => {
             const id = s.axis || 'default';
-
-            /*
-             * If an axes object is present, an explicitly named axis
-             * must also exist in that object. This catches typos such
-             * as axis: "temperatur" instead of "temperature".
-             *
-             * Without an axes object, named axes may still be created
-             * implicitly, preserving the existing shorthand API.
-             */
-            if (s.axis &&
-                axisOptions !== undefined &&
-                axisOptions !== null &&
-                !Object.prototype.hasOwnProperty.call(axisOptions, id))
-                throw new Error(`Unknown Y axis "${id}"`);
 
             if (!usedIds.includes(id))
                 usedIds.push(id);
@@ -529,15 +395,9 @@ const LuciPlot = (() => {
                 side: side,
                 label: source.label || null,
                 unit: source.unit || null,
-                format: resolveFormatter(
-                    source.format,
-                    null,
-                    {
-                        digits: source.digits,
-                        unit: null,
-                        missing: ''
-                    }
-                )
+                format: source.format !== undefined
+                    ? resolveFormatter(source.format, source.digits)
+                    : null
             });
         });
 
@@ -589,28 +449,10 @@ const LuciPlot = (() => {
             ? s.unit
             : axes[axis].unit;
 
-            const digits =
-                Number.isInteger(s.digits) ? s.digits : 1;
-
-            const defaultFormat = value => {
-                if (!Number.isFinite(value))
-                    return '–';
-
-                let text = value.toFixed(digits);
-
-                if (unit)
-                    text += ' ' + unit;
-
-                return text;
-            };
-
             const format = resolveFormatter(
-                s.format,
-                defaultFormat,
-                {
-                    digits: digits,
-                    unit: unit
-                }
+                s.format || 'number',
+                s.digits,
+                unit
             );
 
             return Object.assign({}, s, {
@@ -630,9 +472,9 @@ const LuciPlot = (() => {
         const result = [];
 
         entries.forEach((entry, index) => {
-            const x = numericValue(xdef.value(entry, index));
+            const x = Number(xdef.value(entry, index));
 
-            if (x === null)
+            if (!Number.isFinite(x))
                 return;
 
             const values = [];
@@ -640,16 +482,20 @@ const LuciPlot = (() => {
             const maxs = [];
 
             series.forEach(s => {
-                const y = numericValue(s.value(entry, index));
+                const rawY = s.value(entry, index);
+                const y = rawY == null ? NaN : Number(rawY);
 
-                values.push(y);
+                values.push(Number.isFinite(y) ? y : null);
 
                 if (s.minValue && s.maxValue) {
-                    const ymin = numericValue(s.minValue(entry, index));
-                    const ymax = numericValue(s.maxValue(entry, index));
+                    const rawMin = s.minValue(entry, index);
+                    const rawMax = s.maxValue(entry, index);
 
-                    mins.push(ymin);
-                    maxs.push(ymax);
+                    const ymin = rawMin == null ? NaN : Number(rawMin);
+                    const ymax = rawMax == null ? NaN : Number(rawMax);
+
+                    mins.push(Number.isFinite(ymin) ? ymin : null);
+                    maxs.push(Number.isFinite(ymax) ? ymax : null);
                 }
                 else {
                     mins.push(null);
@@ -725,70 +571,35 @@ const LuciPlot = (() => {
 
             haveYData = true;
 
-            const axis = axes[axisId];
+            let ymin = hasFiniteOption(axes[axisId], 'min')
+                ? Number(axes[axisId].min)
+                : Math.min(...yValues);
+            let ymax = hasFiniteOption(axes[axisId], 'max')
+                ? Number(axes[axisId].max)
+                : Math.max(...yValues);
 
-            let ymin = Math.min(...yValues);
-            let ymax = Math.max(...yValues);
+            if (ymin > ymax)
+                throw new Error(`Y axis "${axisId}" has min > max`);
 
-            const hasFixedMin =
-                axis.min !== undefined && axis.min !== null;
-            const hasFixedMax =
-                axis.max !== undefined && axis.max !== null;
+            const fixedMin = hasFiniteOption(axes[axisId], 'min');
+            const fixedMax = hasFiniteOption(axes[axisId], 'max');
 
-            let fixedMin = null;
-            let fixedMax = null;
-
-            if (hasFixedMin) {
-                fixedMin = Number(axis.min);
-
-                if (!Number.isFinite(fixedMin))
-                    throw new Error(
-                        `Invalid min for Y axis "${axisId}"`
-                    );
-            }
-
-            if (hasFixedMax) {
-                fixedMax = Number(axis.max);
-
-                if (!Number.isFinite(fixedMax))
-                    throw new Error(
-                        `Invalid max for Y axis "${axisId}"`
-                    );
-            }
-
-            /*
-             * Automatic padding is only applied on sides which are not
-             * explicitly fixed by the caller.
-             */
             if (ymin === ymax) {
                 const pad = Math.abs(ymin) * 0.05 || 1;
 
-                if (!hasFixedMin)
+                if (!fixedMin)
                     ymin -= pad;
-
-                if (!hasFixedMax)
+                if (!fixedMax)
                     ymax += pad;
             }
             else {
                 const pad = (ymax - ymin) * 0.08;
 
-                if (!hasFixedMin)
+                if (!fixedMin)
                     ymin -= pad;
-
-                if (!hasFixedMax)
+                if (!fixedMax)
                     ymax += pad;
             }
-
-            if (hasFixedMin)
-                ymin = fixedMin;
-
-            if (hasFixedMax)
-                ymax = fixedMax;
-
-            if (!(ymin < ymax))
-                throw new Error(
-                    `Invalid range for Y axis "${axisId}": min must be smaller than max`
-                );
 
             axisScales[axisId] = {
                 ymin: ymin,
@@ -1398,7 +1209,7 @@ const LuciPlot = (() => {
                     return;
                 }
 
-                marker.setAttribute('visibility', 'inherit');
+                marker.setAttribute('visibility', 'visible');
                 marker.setAttribute('cx', x);
                 marker.setAttribute('cy', scale.axes[series[index].axis].ys(y));
             });
@@ -1465,7 +1276,7 @@ const LuciPlot = (() => {
 
         if (!Array.isArray(entries))
             throw new Error(
-                'Entries must be an array or a plot object with "data" or "curves"'
+                'Entries must be an array or a plot object with a "data" array'
             );
 
         if (!Array.isArray(options.series) ||

@@ -47,29 +47,6 @@ The complete plot description can be represented as JSON:
             }
         ]
     }
-    
-The data may alternatively be supplied in vector form using `curves`:
-
-    {
-        "plot": {
-            ...
-        },
-
-        "curves": {
-            "time": [
-                1788498000,
-                1788498060
-            ],
-
-            "temperature": [
-                21.3,
-                21.5
-            ]
-        }
-    }
-
-All curves must contain the same number of values. The `data` and `curves`
-forms are equivalent and use the same plot configuration.
 
 Typical browser-side usage:
 
@@ -98,20 +75,20 @@ The original JavaScript interface remains available:
         ]
     });
 
-This interface may additionally use JavaScript functions for accessors or
-formatters where required.
+This interface may additionally use JavaScript functions for values or
+formats where required.
 
 Example:
 
     LuciPlot.render('#plot', data, {
         x: {
-            accessor: entry => entry.timestamp
+            value: entry => entry.timestamp
         },
 
         series: [
             {
-                accessor: entry => entry.sensor.value,
-                formatter: value => value.toFixed(2)
+                value: entry => entry.sensor.value,
+                format: value => value.toFixed(2)
             }
         ]
     });
@@ -127,8 +104,8 @@ Use the declarative interface when:
 Use the extended JavaScript interface when:
 
 - data already exists in application-specific JavaScript structures
-- custom accessors are useful
-- custom formatter functions are required
+- custom value functions are useful
+- custom format functions are required
 
 The declarative interface is intended to cover the normal application case.
 The JavaScript interface remains available for more specialized use cases.
@@ -179,7 +156,7 @@ Up to two independent Y axes are currently supported.
 
 `min` and `max` are optional and may be specified independently.
 
-### Named formatters
+### Named formats
 
 The declarative interface currently provides:
 
@@ -189,7 +166,7 @@ The declarative interface currently provides:
     date
     datetime
 
-The extended JavaScript interface may additionally use formatter functions.
+The extended JavaScript interface may additionally use functions for `value` and `format`.
 
 ## Missing values
 
@@ -198,3 +175,22 @@ Missing or non-finite values are not plotted.
 A missing Y value creates a gap in the corresponding series.
 
 A point with an invalid X value is ignored completely.
+
+
+## Notes on axis limits
+
+`min` and `max` constrain the corresponding Y axis. Either value may be
+omitted. An omitted side is derived from the data and receives the normal
+automatic padding. If both are supplied, the limits are used exactly.
+
+## Formatter semantics
+
+Named formats are intended for the declarative JSON interface:
+
+- `number` — fixed-point numeric output; `digits` defaults to 1
+- `integer` — rounded integer output
+- `time` — locale time from a Unix timestamp in seconds
+- `date` — locale date from a Unix timestamp in seconds
+- `datetime` — locale date and time from a Unix timestamp in seconds
+
+In JavaScript mode, `format` may instead be a function.
