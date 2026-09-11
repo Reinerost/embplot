@@ -75,8 +75,11 @@ The original JavaScript interface remains available:
         ]
     });
 
-This interface may additionally use JavaScript functions for values or
-formats where required.
+This interface may additionally use JavaScript functions for value accessors or
+formatters where required. A `value` function receives the current entry and its
+zero-based index as arguments:
+
+    value: (entry, index) => ...
 
 Example:
 
@@ -93,6 +96,81 @@ Example:
         ]
     });
 
+### Vector input
+
+The JavaScript interface can also work directly with separate data vectors.
+
+This is useful when X and Y values already exist as arrays and converting them
+into an array of objects would only add unnecessary processing and memory use.
+
+For example:
+
+    const time = [
+        1788498000,
+        1788498060,
+        1788498120,
+        1788498180
+    ];
+
+    const temperature = [ 20.1, 21.4, 22.0, 22.8 ];
+
+    LuciPlot.render('#plot', time, {
+        x: {
+            type: 'time',
+            value: value => value,
+            format: 'time'
+        },
+
+        series: [
+            {
+                label: 'Temperature',
+                unit: '°C',
+                value: (entry, index) => temperature[index],
+                digits: 1
+            }
+        ]
+    });
+
+The array passed as the second argument to `render()` supplies the entries over
+which the renderer iterates. In this example the entries are also the X values.
+
+Additional vectors are accessed through the `index` argument passed to a
+`value` function:
+
+    value: (entry, index) => vector[index]
+
+Multiple vectors can therefore be plotted without constructing intermediate
+objects:
+
+    const x = [ 0, 10, 20, 30, 40 ];
+    const voltage = [ 12.1, 12.3, 12.4, 12.2, 12.0 ];
+    const current = [ 1.2, 1.5, 1.8, 1.4, 1.1 ];
+
+    LuciPlot.render('#plot', x, {
+        x: {
+            value: value => value,
+            type: 'number'
+        },
+
+        series: [
+            {
+                label: 'Voltage',
+                unit: 'V',
+                value: (entry, index) => voltage[index]
+            },
+            {
+                label: 'Current',
+                unit: 'A',
+                value: (entry, index) => current[index]
+            }
+        ]
+    });
+
+The number of processed points is determined by the array passed as the second
+argument to `render()`. Missing or non-finite values returned by a series
+`value` function are handled in the same way as missing values in object-based
+input and create a gap in that series.
+
 ## Which interface should be used?
 
 Use the declarative interface when:
@@ -104,8 +182,8 @@ Use the declarative interface when:
 Use the extended JavaScript interface when:
 
 - data already exists in application-specific JavaScript structures
-- custom value functions are useful
-- custom format functions are required
+- custom accessors are useful
+- custom formatter functions are required
 
 The declarative interface is intended to cover the normal application case.
 The JavaScript interface remains available for more specialized use cases.
@@ -156,7 +234,7 @@ Up to two independent Y axes are currently supported.
 
 `min` and `max` are optional and may be specified independently.
 
-### Named formats
+### Named formatters
 
 The declarative interface currently provides:
 
@@ -166,7 +244,7 @@ The declarative interface currently provides:
     date
     datetime
 
-The extended JavaScript interface may additionally use functions for `value` and `format`.
+The extended JavaScript interface may additionally use formatter functions.
 
 ## Missing values
 
@@ -176,21 +254,3 @@ A missing Y value creates a gap in the corresponding series.
 
 A point with an invalid X value is ignored completely.
 
-
-## Notes on axis limits
-
-`min` and `max` constrain the corresponding Y axis. Either value may be
-omitted. An omitted side is derived from the data and receives the normal
-automatic padding. If both are supplied, the limits are used exactly.
-
-## Formatter semantics
-
-Named formats are intended for the declarative JSON interface:
-
-- `number` — fixed-point numeric output; `digits` defaults to 1
-- `integer` — rounded integer output
-- `time` — locale time from a Unix timestamp in seconds
-- `date` — locale date from a Unix timestamp in seconds
-- `datetime` — locale date and time from a Unix timestamp in seconds
-
-In JavaScript mode, `format` may instead be a function.
