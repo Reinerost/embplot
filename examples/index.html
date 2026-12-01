@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>luci-plot example</title>
+    <title>embplot example</title>
 
-    <link rel="stylesheet" href="../luci-plot.min.css">
+    <link rel="stylesheet" href="../embplot.min.css">
 
     <style>
         body {
@@ -28,7 +28,7 @@
 
 <body>
 
-<h1>luci-plot example</h1>
+<h1>embplot example</h1>
 
 <p>
     Declarative JSON-compatible configuration with a time axis,
@@ -41,7 +41,7 @@
 
 <pre id="config"></pre>
 
-<script src="../luci-plot.min.js"></script>
+<script src="../embplot.min.js"></script>
 
 <script>
 'use strict';
@@ -128,7 +128,7 @@ const spec = {
     ]
 };
 
-LuciPlot.render('#plot', spec);
+EmbPlot.render('#plot', spec);
 
 document.getElementById('config').textContent =
     JSON.stringify(spec, null, 4);

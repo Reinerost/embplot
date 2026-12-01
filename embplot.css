@@ -1,102 +1,90 @@
 /*!
  * embplot.css
  *
- * Styles for the luci-plot SVG plotting library.
+ * Styles for the embplot SVG plotting library.
  *
  * Licensed under the Apache License, Version 2.0.
  */
 
-body {
-    font-family: sans-serif;
-    margin: 30px;
-    background: #f8f8f8;
-}
 
-.test-plot {
-    max-width: 900px;
-    margin-bottom: 40px;
-    padding: 20px;
-    background: white;
-    border: 1px solid #ccc;
-}
 
-.luci-plot {
+.embplot {
     display: block;
     width: 100%;
     height: auto;
     cursor: crosshair;
 }
 
-.luci-plot-title {
+.embplot-title {
     font-size: 1.2em;
     font-weight: bold;
     margin-bottom: 10px;
 }
 
-.luci-plot-grid line {
+.embplot-grid line {
     stroke: #ddd;
     stroke-width: 1;
 }
 
-.luci-plot-x-axis line {
+.embplot-x-axis line {
     stroke: #777;
     stroke-width: 1;
 }
 
-.luci-plot-axis-label {
+.embplot-axis-label {
     fill: #555;
     font-size: 10px;
 }
 
-.luci-plot-line {
-    stroke: var(--luci-plot-series-color);
+.embplot-line {
+    stroke: var(--embplot-series-color);
     fill: none;
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
 }
 
-.luci-plot-series-0 {
-    --luci-plot-series-color: #268bd2;
+.embplot-series-0 {
+    --embplot-series-color: #268bd2;
 }
 
-.luci-plot-series-1 {
-    --luci-plot-series-color: #dc322f;
+.embplot-series-1 {
+    --embplot-series-color: #dc322f;
 }
 
-.luci-plot-series-2 {
-    --luci-plot-series-color: #859900;
+.embplot-series-2 {
+    --embplot-series-color: #859900;
 }
-.luci-plot-series-3 {
-    --luci-plot-series-color: #b58900;
-}
-
-.luci-plot-series-4 {
-    --luci-plot-series-color: #6c71c4;
+.embplot-series-3 {
+    --embplot-series-color: #b58900;
 }
 
-.luci-plot-series-5 {
-    --luci-plot-series-color: #2aa198;
+.embplot-series-4 {
+    --embplot-series-color: #6c71c4;
 }
 
-.luci-plot-series-6 {
-    --luci-plot-series-color: #d33682;
+.embplot-series-5 {
+    --embplot-series-color: #2aa198;
 }
-.luci-plot-legend {
+
+.embplot-series-6 {
+    --embplot-series-color: #d33682;
+}
+.embplot-legend {
     display: flex;
     gap: 20px;
     margin-top: 8px;
     font-size: 0.9em;
 }
 
-.luci-plot-legend-item {
+.embplot-legend-item {
     display: inline-flex;
     align-items: center;
     gap: 5px;
 }
 
-.luci-plot-marker {
-    background: var(--luci-plot-series-color);
+.embplot-marker {
+    background: var(--embplot-series-color);
     width: 16px;
     height: 3px;
     display: inline-block;
@@ -104,17 +92,17 @@ body {
 
 /* Hover */
 
-.luci-plot-container {
+.embplot-container {
     position: relative;
     width: 100%;
     max-width: 800px;
 }
-.luci-plot-hover-overlay {
+.embplot-hover-overlay {
     fill: transparent;
     pointer-events: all;
 }
 
-.luci-plot-hover-line {
+.embplot-hover-line {
     stroke: currentColor;
     stroke-width: 1;
     stroke-dasharray: 3 3;
@@ -122,14 +110,14 @@ body {
     pointer-events: none;
 }
 
-.luci-plot-hover-point {
-    stroke: var(--luci-plot-series-color);
+.embplot-hover-point {
+    stroke: var(--embplot-series-color);
     fill: white;
     stroke-width: 2;
     pointer-events: none;
 }
 
-.luci-plot-tooltip {
+.embplot-tooltip {
     position: absolute;
     z-index: 10;
     min-width: 140px;
@@ -144,49 +132,49 @@ body {
     white-space: nowrap;
 }
 
-.luci-plot-tooltip[hidden] {
+.embplot-tooltip[hidden] {
     display: none;
 }
 
-.luci-plot-tooltip-x {
+.embplot-tooltip-x {
     margin-bottom: 4px;
     font-weight: 600;
 }
 
-.luci-plot-tooltip-row {
+.embplot-tooltip-row {
     display: grid;
     grid-template-columns: 10px 1fr auto;
     gap: 6px;
     align-items: center;
 }
 
-.luci-plot-tooltip-marker {
-    background: var(--luci-plot-series-color);
+.embplot-tooltip-marker {
+    background: var(--embplot-series-color);
     width: 8px;
     height: 8px;
     border-radius: 50%;
 }
 
-.luci-plot-tooltip-value {
+.embplot-tooltip-value {
     padding-left: 8px;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
 
-.luci-plot-band {
-    fill: var(--luci-plot-series-color);
+.embplot-band {
+    fill: var(--embplot-series-color);
     stroke: none;
     opacity: 0.14;
     pointer-events: none;
 }
 
-.luci-plot-y-axis line {
+.embplot-y-axis line {
     stroke: currentColor;
     opacity: 0.55;
     stroke-width: 1;
 }
 
-.luci-plot-y-axis-title {
+.embplot-y-axis-title {
     font-weight: 600;
 }
 

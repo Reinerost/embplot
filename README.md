@@ -36,7 +36,7 @@ const data = [
     { time: 1788498120, temperature: 22.0 }
 ];
 
-LuciPlot.render('#plot', data, {
+EmbPlot.render('#plot', data, {
     x: {
         key: 'time',
         type: 'time'

@@ -1,6 +1,6 @@
-# luci-plot API
+# embplot API
 
-`luci-plot` currently provides two public interfaces:
+`embplot` currently provides two public interfaces:
 
 1. a declarative JSON-compatible interface
 2. an extended JavaScript interface
@@ -51,7 +51,7 @@ The complete plot description can be represented as JSON:
 Typical browser-side usage:
 
     const spec = await response.json();
-    LuciPlot.render('#plot', spec);
+    EmbPlot.render('#plot', spec);
 
 The declarative interface does not contain JavaScript functions and can
 therefore be generated and transported as plain JSON.
@@ -60,7 +60,7 @@ therefore be generated and transported as plain JSON.
 
 The original JavaScript interface remains available:
 
-    LuciPlot.render('#plot', data, {
+    EmbPlot.render('#plot', data, {
         x: {
             key: 'rpm',
             type: 'number',
@@ -83,7 +83,7 @@ zero-based index as arguments:
 
 Example:
 
-    LuciPlot.render('#plot', data, {
+    EmbPlot.render('#plot', data, {
         x: {
             value: entry => entry.timestamp
         },
@@ -114,7 +114,7 @@ For example:
 
     const temperature = [ 20.1, 21.4, 22.0, 22.8 ];
 
-    LuciPlot.render('#plot', time, {
+    EmbPlot.render('#plot', time, {
         x: {
             type: 'time',
             value: value => value,
@@ -146,7 +146,7 @@ objects:
     const voltage = [ 12.1, 12.3, 12.4, 12.2, 12.0 ];
     const current = [ 1.2, 1.5, 1.8, 1.4, 1.1 ];
 
-    LuciPlot.render('#plot', x, {
+    EmbPlot.render('#plot', x, {
         x: {
             value: value => value,
             type: 'number'
@@ -342,18 +342,18 @@ A point with an invalid X value is ignored completely.
 The appearance of the plot is controlled through CSS.
 
 Series colors are defined using the CSS custom property
-`--luci-plot-series-color`.
+`--embplot-series-color`.
 
 For example:
 
 ```css
-.luci-plot-series-0 {
-    --luci-plot-series-color: #268bd2;
+.embplot-series-0 {
+    --embplot-series-color: #268bd2;
 }
 ```
 
 The default stylesheet provides seven series colors, using the classes
-`luci-plot-series-0` through `luci-plot-series-6`.
+`embplot-series-0` through `embplot-series-6`.
 
 The same color definition is used by:
 
@@ -364,7 +364,7 @@ The same color definition is used by:
 - tooltip markers
 
 Applications using custom stylesheets should define
-`--luci-plot-series-color` instead of assigning the `stroke` property
+`--embplot-series-color` instead of assigning the `stroke` property
 directly to the series classes.
 
 This ensures consistent colors across all plot elements without
@@ -380,7 +380,7 @@ For example:
 ```js
 const container = document.createElement('div');
 
-LuciPlot.render(container, spec);
+EmbPlot.render(container, spec);
 
 document.getElementById('plot').appendChild(container);
 ```

@@ -14,7 +14,7 @@
 
 'use strict';
 
-const LuciPlot = (() => {
+const EmbPlot = (() => {
     const SVG_NS = 'http://www.w3.org/2000/svg';
 
     const DEFAULT_GEOMETRY = {
@@ -215,14 +215,14 @@ const LuciPlot = (() => {
         /*
          * JSON/declarative form:
          *
-         * LuciPlot.render('#plot', {
+         * EmbPlot.render('#plot', {
          *     plot: { ... },
          *     data: [ ... ]
          * });
          *
          * The traditional JavaScript form remains supported:
          *
-         * LuciPlot.render('#plot', data, options);
+         * EmbPlot.render('#plot', data, options);
          */
         if (!Array.isArray(entries) &&
             entries &&
@@ -744,7 +744,7 @@ const LuciPlot = (() => {
         );
 
         const grid = svgElement('g', {
-            class: 'luci-plot-grid'
+            class: 'embplot-grid'
         });
 
         primaryTicks.forEach(value => {
@@ -782,7 +782,7 @@ const LuciPlot = (() => {
             const tickX = right ? x + 5 : x - 5;
             const anchor = right ? 'start' : 'end';
             const group = svgElement('g', {
-                class: `luci-plot-y-axis luci-plot-y-axis-${axisDef.side}`
+                class: `embplot-y-axis embplot-y-axis-${axisDef.side}`
             });
 
             ticks.forEach(value => {
@@ -798,7 +798,7 @@ const LuciPlot = (() => {
                 group.appendChild(svgElement('text', {
                     x: textX,
                     y: y + 4,
-                    class: 'luci-plot-axis-label',
+                    class: 'embplot-axis-label',
                     'text-anchor': anchor
                 }, formatAxisTick(axisDef, value, step)));
             });
@@ -815,7 +815,7 @@ const LuciPlot = (() => {
                 group.appendChild(svgElement('text', {
                     x: x,
                     y: geometry.top - 4,
-                    class: 'luci-plot-axis-label luci-plot-y-axis-title',
+                    class: 'embplot-axis-label embplot-y-axis-title',
                     'text-anchor': right ? 'end' : 'start'
                 }, titleParts.join(' ')));
             }
@@ -828,7 +828,7 @@ const LuciPlot = (() => {
     function renderXAxis(svg, scale, xdef, geometry)
     {
         const axis = svgElement('g', {
-            class: 'luci-plot-x-axis'
+            class: 'embplot-x-axis'
         });
 
         let ticks;
@@ -876,7 +876,7 @@ const LuciPlot = (() => {
             axis.appendChild(svgElement('text', {
                 x: x,
                 y: geometry.height - 8,
-                class: 'luci-plot-axis-label',
+                class: 'embplot-axis-label',
                 'text-anchor': 'middle'
             }, xdef.format(value)));
         });
@@ -911,7 +911,7 @@ const LuciPlot = (() => {
 
                     svg.appendChild(svgElement('polygon', {
                         class:
-                            `luci-plot-band luci-plot-series-${seriesIndex}`,
+                            `embplot-band embplot-series-${seriesIndex}`,
                         points: upper.concat(lower).join(' ')
                     }));
 
@@ -951,7 +951,7 @@ const LuciPlot = (() => {
 
                 svg.appendChild(svgElement('polyline', {
                     class:
-                        `luci-plot-line luci-plot-series-${seriesIndex}`,
+                        `embplot-line embplot-series-${seriesIndex}`,
                     points: points,
                     fill: 'none'
                 }));
@@ -1018,12 +1018,12 @@ const LuciPlot = (() => {
                 .sort((a, b) => a.x - b.x);
 
         const hover = svgElement('g', {
-            class: 'luci-plot-hover',
+            class: 'embplot-hover',
             visibility: 'hidden'
         });
 
         const line = svgElement('line', {
-            class: 'luci-plot-hover-line',
+            class: 'embplot-hover-line',
             y1: geometry.top,
             y2: geometry.height - geometry.bottom
         });
@@ -1032,7 +1032,7 @@ const LuciPlot = (() => {
 
         const points = series.map((s, index) => {
             const point = svgElement('circle', {
-                class: `luci-plot-hover-point luci-plot-series-${index}`,
+                class: `embplot-hover-point embplot-series-${index}`,
                 r: 3.5
             });
 
@@ -1043,7 +1043,7 @@ const LuciPlot = (() => {
         svg.appendChild(hover);
 
         const overlay = svgElement('rect', {
-            class: 'luci-plot-hover-overlay',
+            class: 'embplot-hover-overlay',
             x: geometry.left,
             y: geometry.top,
             width:
@@ -1056,7 +1056,7 @@ const LuciPlot = (() => {
 
         const tooltip = document.createElement('div');
 
-        tooltip.className = 'luci-plot-tooltip';
+        tooltip.className = 'embplot-tooltip';
         tooltip.hidden = true;
         target.appendChild(tooltip);
 
@@ -1073,7 +1073,7 @@ const LuciPlot = (() => {
             const xLine = document.createElement('div');
             const xText = xdef.format(point.x);
 
-            xLine.className = 'luci-plot-tooltip-x';
+            xLine.className = 'embplot-tooltip-x';
             xLine.textContent = xdef.label
             ? `${xdef.label}: ${xText}`
             : xText;
@@ -1091,11 +1091,11 @@ const LuciPlot = (() => {
                 const label = document.createElement('span');
                 const value = document.createElement('span');
 
-                row.className = 'luci-plot-tooltip-row';
+                row.className = 'embplot-tooltip-row';
                 marker.className =
-                    `luci-plot-tooltip-marker luci-plot-series-${index}`;
-                label.className = 'luci-plot-tooltip-label';
-                value.className = 'luci-plot-tooltip-value';
+                    `embplot-tooltip-marker embplot-series-${index}`;
+                label.className = 'embplot-tooltip-label';
+                value.className = 'embplot-tooltip-value';
 
                 label.textContent = s.label || `Series ${index + 1}`;
                 value.textContent = s.format(y);
@@ -1195,17 +1195,17 @@ const LuciPlot = (() => {
     {
         const legend = document.createElement('div');
 
-        legend.className = 'luci-plot-legend';
+        legend.className = 'embplot-legend';
 
         series.forEach((s, index) => {
             const item = document.createElement('span');
 
-            item.className = 'luci-plot-legend-item';
+            item.className = 'embplot-legend-item';
 
             const marker = document.createElement('span');
 
             marker.className =
-                `luci-plot-marker luci-plot-series-${index}`;
+                `embplot-marker embplot-series-${index}`;
 
             const label = document.createElement('span');
 
@@ -1270,7 +1270,7 @@ const LuciPlot = (() => {
         );
 
         target.replaceChildren();
-        target.classList.add('luci-plot-container');
+        target.classList.add('embplot-container');
 
         if (!scale) {
             target.textContent = 'No data';
@@ -1280,14 +1280,14 @@ const LuciPlot = (() => {
         if (options.title) {
             const title = document.createElement('div');
 
-            title.className = 'luci-plot-title';
+            title.className = 'embplot-title';
             title.textContent = options.title;
 
             target.appendChild(title);
         }
 
         const svg = svgElement('svg', {
-            class: 'luci-plot',
+            class: 'embplot',
             viewBox:
                 `0 0 ${geometry.width} ${geometry.height}`,
             role: 'img'

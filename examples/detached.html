@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>luci-plot example</title>
+    <title>embplot example</title>
 
-    <link rel="stylesheet" href="../luci-plot.css">
+    <link rel="stylesheet" href="../embplot.css">
 
     <style>
         body {
@@ -28,7 +28,7 @@
 
 <body>
 
-<h1>luci-plot example</h1>
+<h1>embplot example</h1>
 
 <p>
     Declarative JSON-compatible configuration with a time axis,
@@ -41,7 +41,7 @@
 
 <pre id="config"></pre>
 
-<script src="../luci-plot.js"></script>
+<script src="../embplot.js"></script>
 
 <script>
 'use strict';
@@ -142,7 +142,7 @@ const spec = {
 
     console.log('Before render:', detachedDiv.isConnected);
 
-    LuciPlot.render(detachedDiv, spec);
+    EmbPlot.render(detachedDiv, spec);
 
     console.log('After render:', detachedDiv.isConnected);
 
