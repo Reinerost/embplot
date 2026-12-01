@@ -217,6 +217,89 @@ Common fields:
     minKey
     maxKey
 
+### Min/max bands
+
+Each series may optionally include a band representing lower and upper
+limits around the series values.
+
+The limits are specified independently for each data point.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `minKey` | string | Field containing the lower limit |
+| `maxKey` | string | Field containing the upper limit |
+| `minValue` | function | Custom accessor for the lower limit |
+| `maxValue` | function | Custom accessor for the upper limit |
+
+The declarative interface uses `minKey` and `maxKey`.
+
+The extended JavaScript interface may additionally use `minValue` and
+`maxValue` accessor functions.
+
+These properties describe per-point values, not fixed limits or Y-axis
+ranges.
+
+#### Declarative example
+
+```json
+{
+    "plot": {
+        "x": {
+            "key": "time",
+            "type": "time"
+        },
+        "series": [
+            {
+                "key": "temperature",
+                "label": "Temperature",
+                "unit": "°C",
+                "minKey": "temperature_min",
+                "maxKey": "temperature_max"
+            }
+        ]
+    },
+    "data": [
+        {
+            "time": 1788498000,
+            "temperature": 21.3,
+            "temperature_min": 19.8,
+            "temperature_max": 23.1
+        },
+        {
+            "time": 1788498060,
+            "temperature": 22.1,
+            "temperature_min": 20.4,
+            "temperature_max": 24.0
+        }
+    ]
+}
+```
+
+#### Extended JavaScript example
+
+```js
+series: [
+    {
+        label: 'Temperature',
+        value: entry => entry.temperature.avg,
+        minValue: entry => entry.temperature.min,
+        maxValue: entry => entry.temperature.max
+    }
+]
+```
+
+#### Rendering behavior
+
+- The band uses the same series color as the corresponding line.
+- The band is rendered with reduced opacity.
+- Missing or non-finite limits create gaps in the band.
+- At least two consecutive points with valid limits are required
+  to render a band segment.
+- Band rendering is independent of the main series line.
+
+A missing main series value does not necessarily interrupt the band
+if both limits remain valid.
+
 ### Y axes
 
 Named Y axes are configured using:
@@ -254,3 +337,59 @@ A missing Y value creates a gap in the corresponding series.
 
 A point with an invalid X value is ignored completely.
 
+## Styling
+
+The appearance of the plot is controlled through CSS.
+
+Series colors are defined using the CSS custom property
+`--luci-plot-series-color`.
+
+For example:
+
+```css
+.luci-plot-series-0 {
+    --luci-plot-series-color: #268bd2;
+}
+```
+
+The default stylesheet provides seven series colors, using the classes
+`luci-plot-series-0` through `luci-plot-series-6`.
+
+The same color definition is used by:
+
+- series lines
+- min/max bands
+- legend markers
+- hover points
+- tooltip markers
+
+Applications using custom stylesheets should define
+`--luci-plot-series-color` instead of assigning the `stroke` property
+directly to the series classes.
+
+This ensures consistent colors across all plot elements without
+requiring JavaScript to read computed CSS styles.
+
+## Rendering into detached containers
+
+The target element does not need to be attached to the document when
+`render()` is called.
+
+For example:
+
+```js
+const container = document.createElement('div');
+
+LuciPlot.render(container, spec);
+
+document.getElementById('plot').appendChild(container);
+```
+
+Series colors are resolved by CSS rather than by reading computed
+styles during rendering.
+
+This allows plots to be constructed before their containers are
+inserted into the document, as required by some application frameworks,
+including OpenWrt LuCI.
+
+See [examples/detached.html](examples/detached.html) for a working example.

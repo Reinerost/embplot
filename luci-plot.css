@@ -49,6 +49,7 @@ body {
 }
 
 .luci-plot-line {
+    stroke: var(--luci-plot-series-color);
     fill: none;
     stroke-width: 2;
     stroke-linejoin: round;
@@ -56,32 +57,31 @@ body {
 }
 
 .luci-plot-series-0 {
-    stroke: #268bd2;
+    --luci-plot-series-color: #268bd2;
 }
 
 .luci-plot-series-1 {
-    stroke: #dc322f;
+    --luci-plot-series-color: #dc322f;
 }
 
 .luci-plot-series-2 {
-    stroke: #859900;
+    --luci-plot-series-color: #859900;
 }
 .luci-plot-series-3 {
-    stroke: #b58900;
+    --luci-plot-series-color: #b58900;
 }
 
 .luci-plot-series-4 {
-    stroke: #6c71c4;
+    --luci-plot-series-color: #6c71c4;
 }
 
 .luci-plot-series-5 {
-    stroke: #2aa198;
+    --luci-plot-series-color: #2aa198;
 }
 
 .luci-plot-series-6 {
-    stroke: #d33682;
+    --luci-plot-series-color: #d33682;
 }
-
 .luci-plot-legend {
     display: flex;
     gap: 20px;
@@ -96,37 +96,10 @@ body {
 }
 
 .luci-plot-marker {
+    background: var(--luci-plot-series-color);
     width: 16px;
     height: 3px;
     display: inline-block;
-}
-
-.luci-plot-marker-0 {
-    background: #268bd2;
-}
-
-.luci-plot-marker-1 {
-    background: #dc322f;
-}
-
-.luci-plot-marker-2 {
-    background: #859900;
-}
-
-.luci-plot-marker-3 {
-    background: #b58900;
-}
-
-.luci-plot-marker-4 {
-    background: #6c71c4;
-}
-
-.luci-plot-marker-5 {
-    background: #2aa198;
-}
-
-.luci-plot-marker-6 {
-    background: #d33682;
 }
 
 /* Hover */
@@ -150,6 +123,7 @@ body {
 }
 
 .luci-plot-hover-point {
+    stroke: var(--luci-plot-series-color);
     fill: white;
     stroke-width: 2;
     pointer-events: none;
@@ -187,6 +161,7 @@ body {
 }
 
 .luci-plot-tooltip-marker {
+    background: var(--luci-plot-series-color);
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -199,6 +174,7 @@ body {
 }
 
 .luci-plot-band {
+    fill: var(--luci-plot-series-color);
     stroke: none;
     opacity: 0.14;
     pointer-events: none;

@@ -17,6 +17,8 @@ require a JavaScript charting framework.
 - optional min/max bands around a series
 - hover values and legend
 - declarative JSON-compatible configuration
+- CSS-based series colors using custom properties
+- rendering into detached DOM containers
 - extended JavaScript configuration with custom value and format functions
 
 ## Minimal example
@@ -124,6 +126,20 @@ series: [
 `min` and `max` are optional and may be specified independently. An omitted
 limit is derived from the data.
 
+## Min/max bands
+
+Each series may optionally include a min/max band defined by lower and
+upper limits for each data point.
+
+The declarative interface uses `minKey` and `maxKey` to retrieve these
+limits from the data entries. The extended JavaScript interface may
+alternatively use accessor functions.
+
+This is particularly useful for visualizing aggregated measurement data
+containing average, minimum and maximum values.
+
+See [API.md](API.md) for configuration details and examples.
+
 ## Named formats
 
 The JSON-compatible interface provides these named formats:
@@ -147,6 +163,31 @@ series: [{
 
 Missing or non-finite Y values are not plotted and break the corresponding
 line. Invalid X values cause the complete data point to be ignored.
+
+## Styling
+
+Series colors are defined using the CSS custom property
+`--luci-plot-series-color`:
+
+```css
+.luci-plot-series-0 {
+    --luci-plot-series-color: #268bd2;
+}
+```
+
+The default stylesheet provides seven series colors.
+
+Each color definition is shared by the series line, min/max band,
+legend marker, hover point and tooltip marker.
+
+No JavaScript changes are required to customize series colors.
+
+## Examples
+
+See [examples/index.html](examples/index.html) for a complete example.
+
+See [examples/detached.html](examples/detached.html) for an example
+demonstrating min/max bands and rendering into a detached DOM container.
 
 ## API
 
