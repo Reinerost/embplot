@@ -1,6 +1,6 @@
-# luci-plot
+# embplot
 
-`luci-plot` is a small, dependency-free SVG plotting library intended for
+`embplot` is a small, dependency-free SVG plotting library intended for
 OpenWrt LuCI and other lightweight embedded web interfaces.
 
 It renders numeric or time-based data directly in the browser and does not
@@ -24,8 +24,8 @@ require a JavaScript charting framework.
 ## Minimal example
 
 ```html
-<link rel="stylesheet" href="luci-plot.css">
-<script src="luci-plot.js"></script>
+<link rel="stylesheet" href="embplot.css">
+<script src="embplot.js"></script>
 
 <div id="plot"></div>
 
@@ -87,7 +87,7 @@ A complete plot description may also be supplied as a JSON-compatible object:
 Render it with:
 
 ```js
-LuciPlot.render('#plot', spec);
+EmbPlot.render('#plot', spec);
 ```
 
 The declarative form contains no JavaScript functions and can therefore be
@@ -167,11 +167,11 @@ line. Invalid X values cause the complete data point to be ignored.
 ## Styling
 
 Series colors are defined using the CSS custom property
-`--luci-plot-series-color`:
+--embplot-series-color:
 
 ```css
-.luci-plot-series-0 {
-    --luci-plot-series-color: #268bd2;
+.--embplot-series-0 {
+    ----embplot-series-color: #268bd2;
 }
 ```
 
