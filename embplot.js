@@ -1,5 +1,5 @@
 /*!
- * luci-plot.js
+ * embplot.js
  *
  * Generic SVG plotting library for LuCI.
  *
