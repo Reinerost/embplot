@@ -1,0 +1,14 @@
+body {
+    margin: 24px;
+    font-family: sans-serif;
+}
+
+.plot-container {
+    width: 100%;
+    max-width: 800px;
+}
+
+pre {
+    max-width: 800px;
+    overflow-x: auto;
+}

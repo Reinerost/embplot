@@ -8,7 +8,7 @@
  * The implementation has since been generalized to support
  * arbitrary numeric and time axes, independent Y scales and
  * data-source independent series definitions.
- *
+ * Copyright (C) 2026 Reiner Ost
  * Licensed under the Apache License, Version 2.0.
  */
 
@@ -1169,7 +1169,7 @@ const EmbPlot = (() => {
                     return;
                 }
 
-                marker.setAttribute('visibility', 'visible');
+                marker.setAttribute('visibility', 'inherit');
                 marker.setAttribute('cx', x);
                 marker.setAttribute('cy', scale.axes[series[index].axis].ys(y));
             });
