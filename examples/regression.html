@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>EmbPlot regression example</title>
+
+    <link rel="stylesheet" href="../embplot.min.css">
+    <link rel="stylesheet" href="examples.css">
+</head>
+
+<body>
+
+<h1>EmbPlot regression example</h1>
+
+<p>
+    Ten data series, unsorted timestamps and datetime axis labels.
+</p>
+
+<div id="plot" class="plot-container"></div>
+
+<h2>Configuration</h2>
+
+<pre id="config"></pre>
+
+<script src="../embplot.min.js"></script>
+
+<script>
+'use strict';
+
+const series = Array.from({ length: 10 }, (_, index) => ({
+    key: `s${index}`,
+    label: `Series ${index + 1}`,
+    axis: 'value',
+    format: 'number',
+    digits: 1
+}));
+
+const order = [0, 5, 2, 9, 1, 7, 3, 11, 4, 8, 6, 10];
+
+const data = order.map(step => {
+    const entry = {
+        time: 1788498000 + step * 3600
+    };
+
+    series.forEach((s, index) => {
+        entry[s.key] =
+            index * 10 + 5 +
+            Math.sin(step * 0.6 + index * 0.3) * 3;
+    });
+
+    return entry;
+});
+
+const spec = {
+    plot: {
+        x: {
+            key: 'time',
+            type: 'time',
+            label: 'Date and time',
+            format: 'datetime'
+        },
+
+        axes: {
+            value: {
+                position: 'left',
+                min: 0,
+                max: 100
+            }
+        },
+
+        series: series
+    },
+
+    data: data
+};
+
+EmbPlot.render('#plot', spec);
+
+document.getElementById('config').textContent =
+    JSON.stringify(spec, null, 4);
+</script>
+
+</body>
+</html>
