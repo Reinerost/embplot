@@ -8,8 +8,6 @@
  * Licensed under the Apache License, Version 2.0.
  */
 
-
-
 .embplot {
     display: block;
     width: 100%;
@@ -74,7 +72,8 @@
 }
 .embplot-legend {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 10px 20px;
     margin-top: 8px;
     font-size: 0.9em;
 }
@@ -83,6 +82,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    white-space: nowrap;
 }
 
 .embplot-marker {
@@ -102,6 +102,7 @@
 .embplot-hover-overlay {
     fill: transparent;
     pointer-events: all;
+    touch-action: pan-y pinch-zoom;
 }
 
 .embplot-hover-line {
